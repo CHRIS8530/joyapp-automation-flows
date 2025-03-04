@@ -1,0 +1,138 @@
+{
+  "name": "Feature Request Sync & Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "initialize",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Receive Intercom Msg",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "f23762ab-af58-4c88-9a48-cd1fa6dbd6c3",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "functionCode": "return {\n  email: $json.contact.email,\n  name: $json.contact.name,\n  external_id: $json.contact.external_id,\n  company_name: $json.contact.custom_attributes.Hubspot_CompanyName,\n  joy_org_id: $json.contact.custom_attributes.Hubspot_JoyOrgID\n};"
+      },
+      "id": "2",
+      "name": "Extract Contact Info",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "additionalFields": {
+          "email": "={{$json.email}}"
+        }
+      },
+      "id": "3",
+      "name": "Search Hubspot contact",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [720, 300],
+      "credentials": {
+        "hubspotApi": "HubSpot API"
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "return {\n  contact_id: $json.results[0].id,\n  company_id: $json.results[0].properties.associatedcompanyid\n};"
+      },
+      "id": "4",
+      "name": "Flag for Contact_Info",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [960, 300]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "companyId": "={{$json.company_id}}"
+      },
+      "id": "5",
+      "name": "Get a company",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 1,
+      "position": [1200, 300],
+      "credentials": {
+        "hubspotApi": "HubSpot API"
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "return {\n  company_name: $json.properties.name,\n  joy_org_id: $json.properties.joy_org_id\n};"
+      },
+      "id": "6",
+      "name": "Get CompanyName & JoyOrgiD",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1440, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "return {\n  email: $json.email,\n  name: $json.name,\n  company_name: $json.company_name,\n  joy_org_id: $json.joy_org_id,\n  user_id: $json.external_id\n};"
+      },
+      "id": "7",
+      "name": "Split Out user_iD",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [960, 480]
+    },
+    {
+      "parameters": {
+        "functionCode": "return {\n  email: $json.email,\n  name: $json.name,\n  surname: $json.name.split(\" \").slice(-1)[0]\n};"
+      },
+      "id": "8",
+      "name": "Get Email, Name & Surname",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [960, 600]
+    },
+    {
+      "parameters": {
+        "functionCode": "return {\n  email: $json.email,\n  name: $json.name,\n  surname: $json.surname,\n  company_name: $json.company_name,\n  joy_org_id: $json.joy_org_id,\n  user_id: $json.user_id\n};"
+      },
+      "id": "9",
+      "name": "Merge Company Details",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1200, 480]
+    },
+    {
+      "parameters": {
+        "url": "https://api.intercom.io/contacts/{{ $json.user_id }}",
+        "method": "PUT",
+        "authentication": "headerAuth",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "{\n  \"custom_attributes\": {\n    \"Hubspot_CompanyName\": \"{{ $json.company_name }}\",\n    \"Hubspot_JoyOrgID\": \"{{ $json.joy_org_id }}\"\n  }\n}"
+      },
+      "id": "10",
+      "name": "Intercom PUT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [1440, 480],
+      "credentials": {
+        "httpHeaderAuth": "Intercom API"
+      }
+    }
+  ],
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "940daad6-fc86-463d-bdd7-48a4b9a88fa4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f209933da49e80690e56edc61e4d4d447f0d9f5ac9381145bfc825444cc7ad87"
+  },
+  "id": "aZY2tXyKPkZcVzZ7",
+  "tags": []
+}
