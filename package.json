@@ -1,0 +1,14 @@
+{
+  "name": "joyapp-webhook-mirror",
+  "version": "1.0.0",
+  "description": "Node.js implementation of the JoyApp contact enrichment flow logic",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.6.0",
+    "dotenv": "^16.0.3"
+  }
+}
